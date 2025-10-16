@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone + ESP32 Cloud Dashboard</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f2f5f7;
+      color: #333;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #004aad;
+    }
+    #sensor {
+      text-align: center;
+      background: #fff;
+      padding: 15px;
+      margin: 20px auto;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      width: 320px;
+    }
+    #content {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      margin: 15px;
+      padding: 15px;
+      width: 320px;
+      transition: transform 0.2s ease;
+    }
+    .card:hover {
+      transform: scale(1.02);
+    }
+    .card img {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌾 Smart Agriculture Dashboard</h1>
+
+  <!-- ESP32 Sensor Section -->
+  <div id="sensor">
+    <h2>ESP32 Sensor Readings</h2>
+    <p>Temperature: <b id="temp">--</b> °C</p>
+    <p>Humidity: <b id="hum">--</b> %</p>
+    <p>Soil Moisture: <b id="soil">--</b> %</p>
+    <p><small>Last updated: <span id="sensorTime">--</span></small></p>
+  </div>
+
+  <!-- Drone Image Section -->
+  <h2>Drone Captures</h2>
+  <div id="content">
+    <p>Loading drone data...</p>
+  </div>
+
+  <script>
+    const baseURL = "https://agroaiproject-default-rtdb.europe-west1.firebasedatabase.app/";
+
+    async function loadSensor() {
+      try {
+        const res = await fetch(`${baseURL}/esp32_readings.json`);
+        const data = await res.json();
+        if (data) {
+          document.getElementById("temp").textContent = data.temperature ?? "--";
+          document.getElementById("hum").textContent = data.humidity ?? "--";
+          document.getElementById("soil").textContent = data.soil_moisture ?? "--";
+          document.getElementById("sensorTime").textContent = new Date(data.timestamp).toLocaleString();
+        }
+      } catch (err) {
+        console.error("Error loading ESP32 data:", err);
+      }
+    }
+
+    async function loadImages() {
+      try {
+        const res = await fetch(`${baseURL}/drone_data.json`);
+        const data = await res.json();
+        const container = document.getElementById('content');
+        container.innerHTML = "";
+
+        if (!data) {
+          container.innerHTML = "<p>No data found in Firebase.</p>";
+          return;
+        }
+
+        for (let key in data) {
+          const item = data[key];
+          const imageUrl = item.file_url || "";
+          const timestamp = item.timestamp ? new Date(item.timestamp).toLocaleString() : "Unknown";
+
+          container.innerHTML += `
+            <div class="card">
+              <img src="${imageUrl}" alt="Drone Image">
+              <p><b>Timestamp:</b> ${timestamp}</p>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error("Error loading drone data:", err);
+      }
+    }
+
+    // Load both every 10 seconds
+    function refreshAll() {
+      loadSensor();
+      loadImages();
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 10000);
+  </script>
+
+</body>
+</html>
