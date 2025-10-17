@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone + ESP32 Cloud Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <h1>🌾 Smart Agriculture Dashboard</h1>
+
+  <!-- ESP32 Sensor Section -->
+  <div id="sensor">
+    <h2>ESP32 Sensor Readings</h2>
+    <p>Temperature: <b id="temp">--</b> °C</p>
+    <p>Humidity: <b id="hum">--</b> %</p>
+    <p>Soil Moisture: <b id="soil">--</b> %</p>
+    <p><small>Last updated: <span id="sensorTime">--</span></small></p>
+  </div>
+
+  <!-- Drone Image Section -->
+  <h2>Drone Captures</h2>
+  <div id="content">
+    <p>Loading drone data...</p>
+  </div>
+
+  <!-- Link to external JavaScript -->
+  <script src="main.js"></script>
+
+</body>
+</html>
+Z
